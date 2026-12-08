@@ -15,6 +15,10 @@
 
 ---
 
+## ▶ Demo video (28 s)
+
+[▶ Watch the 28-second demo](docs/demo.mp4)
+
 ## Demo
 
 <p align="center">
