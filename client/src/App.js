@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBan, faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 
 import Login from './login';
+import DemoModeBanner from './DemoModeBanner';
 import AdminDashboard from './AdminDashboard';
 import RescueDashboard from './RescueDashboard';
 import CenterDashboard from './CenterDashboard';
@@ -37,6 +38,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 function App() {
   return (
     <Router>
+      <DemoModeBanner />
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Login />} />

@@ -1,5 +1,7 @@
 // PetMate Server - Role-Based Authentication and real MySQL-backed CRUD
-require('dotenv').config();
+const path = require('path');
+// Load server/.env no matter which directory the server is started from.
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const cors = require('cors');
 const mysql = require('mysql2/promise');
@@ -35,10 +37,16 @@ let pool = null;
 const requiredDbEnvVars = ['DB_HOST', 'DB_USER', 'DB_NAME'];
 const missingDbEnvVars = requiredDbEnvVars.filter((key) => !process.env[key]);
 
+// Demo mode (mock data) is used ONLY when no database is configured at all.
+// If a database IS configured but cannot be reached, the server stops with a
+// clear error instead of quietly serving sample data.
 if (missingDbEnvVars.length > 0) {
-  console.warn(`Database environment variables not set (${missingDbEnvVars.join(', ')}). `
-    + 'Running in demo mode with mock data. Copy .env.example to .env, run schema.sql against '
-    + 'a local MySQL database, and fill in real values to connect for real.');
+  console.warn('='.repeat(70));
+  console.warn(`  DEMO MODE: database settings not found (${missingDbEnvVars.join(', ')}).`);
+  console.warn(`  Looked for: ${path.join(__dirname, '.env')}`);
+  console.warn('  Serving built-in sample data. Nothing is saved.');
+  console.warn('  To use MySQL: copy server/.env.example to server/.env and fill it in.');
+  console.warn('='.repeat(70));
 } else {
   pool = mysql.createPool({
     host: process.env.DB_HOST,
@@ -50,19 +58,25 @@ if (missingDbEnvVars.length > 0) {
     connectionLimit: 10,
     queueLimit: 0,
   });
+}
 
-  // Verify the connection actually works at startup; fall back to demo
-  // mode rather than crashing if MySQL isn't reachable.
-  pool.getConnection()
-    .then((conn) => {
-      console.log('Connected to MySQL database - PetMate');
-      conn.release();
-    })
-    .catch((err) => {
-      console.error('Error connecting to MySQL:', err.message);
-      console.log('Running in demo mode with mock data...');
-      pool = null;
-    });
+/** Resolves once the database is verified (or immediately in demo mode); exits on failure. */
+async function verifyDatabase() {
+  if (!pool) return;
+  try {
+    const conn = await pool.getConnection();
+    await conn.query('SELECT 1 FROM Users LIMIT 1');
+    conn.release();
+    console.log(`Connected to MySQL database "${process.env.DB_NAME}" on ${process.env.DB_HOST}:${process.env.DB_PORT || 3306}`);
+  } catch (err) {
+    console.error('='.repeat(70));
+    console.error('  Could not use the configured MySQL database:');
+    console.error(`  ${err.message}`);
+    console.error('  Check that MySQL is running, the credentials in server/.env are correct,');
+    console.error('  and schema.sql has been run. The server will not fall back to sample data.');
+    console.error('='.repeat(70));
+    process.exit(1);
+  }
 }
 
 // ---------------------------------------------------------------------
@@ -939,9 +953,12 @@ app.delete('/api/pet-centers/:id', authenticateToken, authorizeRole('admin'), as
 // ---------------------------------------------------------------------
 // Start the server
 // ---------------------------------------------------------------------
-app.listen(port, () => {
-  console.log(`PetMate Server is running on port ${port}`);
-  console.log(isDemoMode()
-    ? 'Features: Role-based authentication, JWT tokens, demo mode (no database connected)'
-    : 'Features: Role-based authentication, JWT tokens, MySQL connected');
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', mode: isDemoMode() ? 'demo' : 'mysql' });
+});
+
+verifyDatabase().then(() => {
+  app.listen(port, () => {
+    console.log(`PetMate Server is running on port ${port} (${isDemoMode() ? 'DEMO MODE - sample data' : 'MySQL'})`);
+  });
 });

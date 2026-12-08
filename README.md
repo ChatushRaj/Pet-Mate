@@ -15,9 +15,9 @@
 
 ---
 
-## ▶ Demo video (28 s)
+## ▶ Demo video (22 s)
 
-[▶ Watch the 28-second demo](docs/demo.mp4)
+[▶ Watch the 22-second demo](docs/demo.mp4) — recorded against MySQL
 
 ## Demo
 
@@ -52,7 +52,7 @@
 - **Full CRUD** for pets, adopters, volunteers, pet centres and rescue organisations
 - **Adoption workflow** — admins track and manage adoption records across the platform
 - **Secure by default** — bcrypt-hashed passwords, parameterised SQL everywhere, secrets only in `.env`
-- **Zero-setup demo mode** — without a database the API falls back to in-memory mock data, so the app is explorable immediately
+- **Zero-setup demo mode** — with no database configured, the API serves built-in sample data and the UI shows a clear "Demo mode" banner; a configured but unreachable database stops the server with an error instead of silently switching to sample data
 
 ## Architecture
 
@@ -159,7 +159,9 @@ Open `http://localhost:3000` and log in with one of the demo accounts above.
 
 ### Running without a database
 
-If you skip the `.env` setup, the server automatically falls back to an in-memory demo mode (same three demo accounts, small fixed dataset) so the app is still explorable without MySQL configured. You'll see this logged on startup: `Running in demo mode with mock data...`
+If you skip the `.env` setup entirely, the server starts in **demo mode**: the same three accounts and a small fixed dataset, nothing is saved, and every page shows a yellow "Demo mode" banner. `GET /api/health` reports `{"mode": "demo"}` or `{"mode": "mysql"}`.
+
+If `server/.env` *does* configure a database but MySQL can't be reached (not running, wrong password, schema not loaded), the server prints the reason and exits rather than quietly falling back to sample data. The `.env` file is always read from the `server/` folder, so it doesn't matter which directory you start the server from.
 
 ## Security notes
 
