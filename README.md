@@ -15,11 +15,11 @@
 
 ---
 
-## ▶ Demo video (22 s)
+## ▶ Walkthrough video (1 min 42 s)
 
-[▶ Watch the 22-second demo](docs/demo.mp4) — recorded against MySQL
+[**Watch the walkthrough**](docs/walkthrough.mp4), recorded against MySQL. It follows one pet through the system: a rescue organisation registers Mochi, a pet centre takes her in and records her adoption by a new adopter, and the admin sees the adoption in the system-wide records.
 
-## Demo
+## Preview
 
 <p align="center">
   <img src="docs/screenshots/demo.gif" alt="PetMate demo: admin signs in and opens rescue organisations, adoption records and the system overview" width="900">
